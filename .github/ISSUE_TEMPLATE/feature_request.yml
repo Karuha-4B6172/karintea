@@ -1,0 +1,42 @@
+name: 功能建议 / Feature request
+description: 提议新的彩蛋、配方、兼容性改进或文档增强
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出新想法。请先说明它想解决什么问题，再描述具体方案；不要求一开始就写代码。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决的问题或想增加的体验
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 可以描述物品、配方、提示文字、成就或兼容性方面的想法。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 这个建议保持模组的轻量彩蛋定位，不会显著改变原版平衡。
+          required: false
+        - label: 如果方案涉及美术或代码，我愿意说明素材来源与授权情况。
+          required: false

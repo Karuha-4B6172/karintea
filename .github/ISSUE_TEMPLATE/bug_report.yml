@@ -1,0 +1,65 @@
+name: 问题反馈 / Bug report
+description: 报告崩溃、配方不生效、显示异常或其他可复现问题
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量提供可复现步骤、版本信息和日志，这会显著加快排查速度。
+        如果是多人游戏问题，请说明问题发生在客户端还是服务端。
+
+  - type: input
+    id: mod-version
+    attributes:
+      label: 模组版本
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: neoforge-version
+    attributes:
+      label: NeoForge 与 Minecraft 版本
+      placeholder: "NeoForge 21.1.172 / Minecraft 1.21.1"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么？你原本期望发生什么？
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 安装模组并启动游戏
+        2. 合成 / 使用……
+        3. 观察到……
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 可粘贴 latest.log、crash report 的相关部分，或上传截图。
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，没有找到相同问题。
+          required: true
+        - label: 我已确认没有安装会改动同类内容的其它模组，或已在描述中列出它们。
+          required: false

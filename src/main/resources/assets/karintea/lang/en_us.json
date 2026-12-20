@@ -1,0 +1,10 @@
+{
+  "item.karintea.karin_fruit": "Huali Pear",
+  "item.karintea.karin_tea": "Huali Tea",
+  "tooltip.karintea.karin_fruit.lore": "A tiny flower garden hides in every sweet bite.",
+  "tooltip.karintea.karin_fruit.clue": "Easter egg clue · Huali · bilibili.com/space/21994033",
+  "tooltip.karintea.karin_tea.lore": "Sip slowly. It is still warm.",
+  "tooltip.karintea.karin_tea.clue": "Easter egg clue · Huali · QQ 371437113",
+  "advancements.karintea.tea_party.title": "Huali Tea Party",
+  "advancements.karintea.tea_party.description": "In one adventure, taste a Huali pear and sip a Huali tea."
+}

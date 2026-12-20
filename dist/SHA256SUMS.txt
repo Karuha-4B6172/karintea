@@ -1,0 +1,2 @@
+a44f61cffdf23c371f7ba7f4b7a4c515d3add2b12603bf5cfec931f5d99973d0  karintea-1.21.1-1.0.0.jar
+276e0ed10df1c9488088c3fee63394ef6b7ac084224e49bfc5378f02f1db2a99  karintea-1.21.1-1.0.0-source.zip

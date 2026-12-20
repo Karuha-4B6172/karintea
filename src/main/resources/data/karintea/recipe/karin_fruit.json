@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "food",
+  "pattern": [
+    "SA",
+    "BP"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:sugar"
+    },
+    "A": {
+      "item": "minecraft:apple"
+    },
+    "B": {
+      "item": "minecraft:sweet_berries"
+    },
+    "P": {
+      "item": "minecraft:pink_petals"
+    }
+  },
+  "result": {
+    "id": "karintea:karin_fruit",
+    "count": 2
+  }
+}

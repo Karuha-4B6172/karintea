@@ -1,0 +1,47 @@
+{
+  "display": {
+    "icon": {
+      "id": "karintea:karin_tea"
+    },
+    "title": {
+      "translate": "advancements.karintea.tea_party.title"
+    },
+    "description": {
+      "translate": "advancements.karintea.tea_party.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "ate_karin_fruit": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "karintea:karin_fruit"
+        }
+      }
+    },
+    "drank_karin_tea": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "karintea:karin_tea"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ate_karin_fruit"
+    ],
+    [
+      "drank_karin_tea"
+    ]
+  ],
+  "rewards": {
+    "experience": 20
+  }
+}

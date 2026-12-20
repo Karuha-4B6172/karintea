@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+logoFile = "karintea_logo.png"
+authors = "${mod_authors}"
+credits = "彩蛋线索致敬哔哩哔哩「Karuha是只花梨梨」（UID 21994033）与 QQ 371437113；本模组为非官方同人作品。"
+description = '''
+一壶清甜，两份彩蛋。
+
+为 Minecraft 1.21.1 NeoForge 添加花梨与花梨茶：一份带着花香的梨，一杯会归还玻璃瓶的暖茶，以及一场藏在成就里的花梨茶话会。
+
+非官方同人彩蛋；所引用账号、名称与角色归其各自权利人所有，本模组不代表其官方或背书。
+'''
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"

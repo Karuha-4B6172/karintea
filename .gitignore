@@ -1,0 +1,16 @@
+.gradle/
+build/
+run/
+repo/
+out/
+.idea/
+*.iml
+.vscode/
+.fleet/
+.kotlin/
+bin/
+*.log
+hs_err_pid*
+*.hprof
+.DS_Store
+Thumbs.db
