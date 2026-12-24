@@ -43,7 +43,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew clean build runGameTestServer --console=plain --no-daemon
-          python tools/validate_resources.py --jar build/libs/karintea-1.21.1-1.0.0.jar
+          python tools/validate_resources.py --jar build/libs/karintea-1.21.1-1.1.0.jar
           python tools/package_release.py
 
       - name: Publish GitHub Release
@@ -52,6 +52,6 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            dist/karintea-1.21.1-1.0.0.jar
-            dist/karintea-1.21.1-1.0.0-source.zip
+            dist/karintea-1.21.1-1.1.0.jar
+            dist/karintea-1.21.1-1.1.0-source.zip
             dist/SHA256SUMS.txt

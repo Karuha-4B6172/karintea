@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "karintea:karin_fruit"
+    }
+  ],
+  "result": {
+    "id": "karintea:karin_core",
+    "count": 1
+  }
+}

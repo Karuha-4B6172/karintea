@@ -1,0 +1,32 @@
+{
+  "parent": "karintea:recipes/food/karin_fruit",
+  "criteria": {
+    "has_karin_fruit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "karintea:karin_fruit"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "karintea:karin_core"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_karin_fruit",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "karintea:karin_core"
+    ]
+  }
+}

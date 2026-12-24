@@ -1,0 +1,30 @@
+{
+  "parent": "karintea:root",
+  "display": {
+    "icon": {
+      "id": "karintea:karin_pastry"
+    },
+    "title": {
+      "translate": "advancements.karintea.pastry.title"
+    },
+    "description": {
+      "translate": "advancements.karintea.pastry.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "ate_karin_pastry": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "karintea:karin_pastry"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ate_karin_pastry"
+    ]
+  ]
+}

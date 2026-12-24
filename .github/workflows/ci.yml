@@ -43,7 +43,7 @@ jobs:
           ./gradlew clean build runGameTestServer --console=plain --no-daemon
 
       - name: Validate resources and release jar
-        run: python tools/validate_resources.py --jar build/libs/karintea-1.21.1-1.0.0.jar
+        run: python tools/validate_resources.py --jar build/libs/karintea-1.21.1-1.1.0.jar
 
       - name: Package release artifacts
         run: python tools/package_release.py
@@ -51,6 +51,6 @@ jobs:
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: karintea-1.21.1-1.0.0
+          name: karintea-1.21.1-1.1.0
           path: dist/
           if-no-files-found: error

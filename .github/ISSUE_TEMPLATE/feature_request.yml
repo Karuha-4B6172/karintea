@@ -1,5 +1,5 @@
 name: 功能建议 / Feature request
-description: 提议新的彩蛋、配方、兼容性改进或文档增强
+description: 提议新的食物、种植玩法、配方、兼容性改进或文档增强
 title: "[Feature] "
 labels:
   - enhancement
@@ -36,7 +36,7 @@ body:
     attributes:
       label: 提交前确认
       options:
-        - label: 这个建议保持模组的轻量彩蛋定位，不会显著改变原版平衡。
+        - label: 这个建议保持模组的轻量食物与种植定位，不会显著改变原版平衡。
           required: false
         - label: 如果方案涉及美术或代码，我愿意说明素材来源与授权情况。
           required: false

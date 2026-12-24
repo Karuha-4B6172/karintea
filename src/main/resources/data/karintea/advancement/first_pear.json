@@ -1,0 +1,30 @@
+{
+  "parent": "karintea:root",
+  "display": {
+    "icon": {
+      "id": "karintea:karin_fruit"
+    },
+    "title": {
+      "translate": "advancements.karintea.first_pear.title"
+    },
+    "description": {
+      "translate": "advancements.karintea.first_pear.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "ate_karin_fruit": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "karintea:karin_fruit"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ate_karin_fruit"
+    ]
+  ]
+}

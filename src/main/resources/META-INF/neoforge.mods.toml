@@ -8,13 +8,11 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 logoFile = "karintea_logo.png"
 authors = "${mod_authors}"
-credits = "彩蛋线索致敬哔哩哔哩「Karuha是只花梨梨」（UID 21994033）与 QQ 371437113；本模组为非官方同人作品。"
+credits = "Karin Tea Project"
 description = '''
-一壶清甜，两份彩蛋。
+种一棵花梨，泡一壶暖茶。
 
-为 Minecraft 1.21.1 NeoForge 添加花梨与花梨茶：一份带着花香的梨，一杯会归还玻璃瓶的暖茶，以及一场藏在成就里的花梨茶话会。
-
-非官方同人彩蛋；所引用账号、名称与角色归其各自权利人所有，本模组不代表其官方或背书。
+为 Minecraft 1.21.1 NeoForge 添加可种植的花梨丛、花梨与花梨茶，以及新点心花梨酥。花梨茶会提供短暂的生命恢复与速度增益，花梨丛可以反复采收。
 '''
 
 [[dependencies.${mod_id}]]

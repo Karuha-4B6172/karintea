@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-JAR_NAME = "karintea-1.21.1-1.0.0.jar"
-SOURCE_NAME = "karintea-1.21.1-1.0.0-source.zip"
+JAR_NAME = "karintea-1.21.1-1.1.0.jar"
+SOURCE_NAME = "karintea-1.21.1-1.1.0-source.zip"
 
 
 def sha256(path: Path) -> str:
@@ -42,7 +42,6 @@ def main() -> None:
         ".gitattributes",
         ".gitignore",
         "CHANGELOG.md",
-        "CONTRIBUTING.md",
         "LICENSE",
         "README.md",
         "build.gradle",

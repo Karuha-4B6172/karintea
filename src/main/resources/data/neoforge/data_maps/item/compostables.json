@@ -1,0 +1,13 @@
+{
+  "values": {
+    "karintea:karin_fruit": {
+      "chance": 0.65
+    },
+    "karintea:karin_core": {
+      "chance": 0.3
+    },
+    "karintea:karin_pastry": {
+      "chance": 0.85
+    }
+  }
+}

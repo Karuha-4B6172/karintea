@@ -1,0 +1,30 @@
+{
+  "parent": "karintea:root",
+  "display": {
+    "icon": {
+      "id": "karintea:karin_tea"
+    },
+    "title": {
+      "translate": "advancements.karintea.brew_tea.title"
+    },
+    "description": {
+      "translate": "advancements.karintea.brew_tea.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "drank_karin_tea": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "karintea:karin_tea"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "drank_karin_tea"
+    ]
+  ]
+}

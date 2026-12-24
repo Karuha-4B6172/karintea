@@ -12,5 +12,7 @@ bin/
 *.log
 hs_err_pid*
 *.hprof
+__pycache__/
+*.py[cod]
 .DS_Store
 Thumbs.db

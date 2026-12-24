@@ -1,7 +1,10 @@
 package com.karintea.gametest;
 
 import com.karintea.KarinTea;
+import com.karintea.block.KarinPearBushBlock;
+import com.karintea.registry.ModBlocks;
 import com.karintea.registry.ModItems;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -9,8 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,6 +27,8 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.common.Tags;
@@ -59,6 +67,7 @@ public final class KarinTeaGameTests {
         helper.assertValueEqual(fruitStack.getRarity(), Rarity.UNCOMMON, "花梨 has uncommon rarity");
         helper.assertTrue(fruitStack.is(ItemTags.FOX_FOOD), "花梨 is valid fox food");
         helper.assertTrue(fruitStack.is(Tags.Items.FOODS_FRUIT), "花梨 belongs to the common c:foods/fruit tag");
+        helper.assertTrue(fruitStack.is(Tags.Items.FOODS), "花梨 belongs to the common c:foods tag");
 
         ItemStack teaStack = new ItemStack(tea);
         FoodProperties teaFood = teaStack.getFoodProperties(null);
@@ -76,6 +85,28 @@ public final class KarinTeaGameTests {
                 "Drinking 花梨茶 converts the bottle back into a glass bottle");
         helper.assertTrue(teaStack.getCraftingRemainingItem().is(Items.GLASS_BOTTLE),
                 "花梨茶 has a glass-bottle crafting remainder");
+        helper.assertTrue(teaStack.is(Tags.Items.FOODS), "花梨茶 belongs to the common c:foods tag");
+
+        ItemStack pastryStack = new ItemStack(ModItems.KARIN_PASTRY.get());
+        FoodProperties pastryFood = pastryStack.getFoodProperties(null);
+        helper.assertTrue(pastryFood != null, "花梨酥 must be a food item");
+        helper.assertValueEqual(pastryFood.nutrition(), 6, "花梨酥 restores 6 hunger");
+        helper.assertTrue(Math.abs(pastryFood.saturation() - 8.4F) < 0.001F,
+                "花梨酥 restores 8.4 saturation (6 nutrition * 0.7 modifier * 2)");
+        helper.assertValueEqual(pastryFood.eatDurationTicks(), 16, "花梨酥 is a fast snack (0.8 seconds)");
+        helper.assertTrue(pastryStack.is(Tags.Items.FOODS_COOKIE), "花梨酥 belongs to the common cookie food tag");
+        helper.assertTrue(pastryStack.is(Tags.Items.FOODS), "花梨酥 belongs to the common c:foods tag");
+
+        ItemStack coreStack = new ItemStack(ModItems.KARIN_CORE.get());
+        helper.assertValueEqual(coreStack.getDescriptionId(), "item.karintea.karin_core",
+                "花梨核 uses its own item translation key");
+        helper.assertTrue(coreStack.getItem() instanceof BlockItem blockItem
+                        && blockItem.getBlock() == ModBlocks.KARIN_PEAR_BUSH.get(),
+                "花梨核 places the 花梨丛 block");
+        helper.assertValueEqual(BuiltInRegistries.BLOCK.getKey(ModBlocks.KARIN_PEAR_BUSH.get()).toString(),
+                "karintea:karin_pear_bush", "花梨丛 must be registered under karintea:karin_pear_bush");
+        helper.assertValueEqual(ModBlocks.KARIN_PEAR_BUSH.get().defaultBlockState().getValue(KarinPearBushBlock.AGE), 0,
+                "花梨丛 starts at age 0");
         helper.succeed();
     }
 
@@ -121,6 +152,26 @@ public final class KarinTeaGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)
+    public static void coreAndPastryRecipesAreShapeless(GameTestHelper helper) {
+        List<ItemStack> coreInput = emptyGrid();
+        coreInput.set(4, new ItemStack(ModItems.KARIN_FRUIT.get()));
+        assertCrafts(helper, coreInput, ModItems.KARIN_CORE.get(), 1, "karintea:karin_core");
+
+        List<ItemStack> pastryInput = emptyGrid();
+        pastryInput.set(0, new ItemStack(ModItems.KARIN_FRUIT.get()));
+        pastryInput.set(4, new ItemStack(Items.SUGAR));
+        pastryInput.set(8, new ItemStack(Items.WHEAT));
+        assertCrafts(helper, pastryInput, ModItems.KARIN_PASTRY.get(), 2, "karintea:karin_pastry");
+
+        List<ItemStack> pastryInputReordered = emptyGrid();
+        pastryInputReordered.set(2, new ItemStack(Items.WHEAT));
+        pastryInputReordered.set(5, new ItemStack(ModItems.KARIN_FRUIT.get()));
+        pastryInputReordered.set(6, new ItemStack(Items.SUGAR));
+        assertCrafts(helper, pastryInputReordered, ModItems.KARIN_PASTRY.get(), 2, "karintea:karin_pastry");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
     public static void foodsCanBeEatenAndTeaReturnsABottle(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 
@@ -154,6 +205,64 @@ public final class KarinTeaGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)
+    public static void teaGrantsRegenerationAndSpeed(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getFoodData().setFoodLevel(10);
+        player.getFoodData().setSaturation(0.0F);
+        ItemStack teaStack = new ItemStack(ModItems.KARIN_TEA.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, teaStack);
+        teaStack.finishUsingItem(helper.getLevel(), player);
+
+        MobEffectInstance regeneration = player.getEffect(MobEffects.REGENERATION);
+        MobEffectInstance speed = player.getEffect(MobEffects.MOVEMENT_SPEED);
+        helper.assertTrue(regeneration != null, "花梨茶 must grant Regeneration");
+        helper.assertTrue(regeneration.getDuration() >= 100, "Regeneration lasts about 6 seconds");
+        helper.assertValueEqual(regeneration.getAmplifier(), 0, "Regeneration is level I");
+        helper.assertTrue(speed != null, "花梨茶 must grant Speed");
+        helper.assertTrue(speed.getDuration() >= 500, "Speed lasts about 30 seconds");
+        helper.assertValueEqual(speed.getAmplifier(), 0, "Speed is level I");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void pearBushGrowsWithBonemealAndHarvestsFruit(GameTestHelper helper) {
+        BlockPos farmland = new BlockPos(0, 0, 0);
+        BlockPos bushPos = new BlockPos(0, 1, 0);
+        KarinPearBushBlock bush = ModBlocks.KARIN_PEAR_BUSH.get();
+        helper.setBlock(farmland, Blocks.FARMLAND.defaultBlockState());
+        helper.setBlock(bushPos, bush.defaultBlockState());
+
+        BlockState young = helper.getBlockState(bushPos);
+        helper.assertTrue(bush.isValidBonemealTarget(helper.getLevel(), helper.absolutePos(bushPos), young),
+                "A young 花梨丛 accepts bone meal");
+        bush.performBonemeal(helper.getLevel(), helper.getLevel().random, helper.absolutePos(bushPos), young);
+        helper.assertValueEqual(helper.getBlockState(bushPos).getValue(KarinPearBushBlock.AGE), 1,
+                "Bone meal advances 花梨丛 by one age");
+
+        BlockState mature = bush.defaultBlockState().setValue(KarinPearBushBlock.AGE, KarinPearBushBlock.MAX_AGE);
+        helper.setBlock(bushPos, mature);
+        helper.assertFalse(bush.isValidBonemealTarget(helper.getLevel(), helper.absolutePos(bushPos), mature),
+                "A mature 花梨丛 does not accept more bone meal");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.useBlock(bushPos, player);
+        helper.assertValueEqual(helper.getBlockState(bushPos).getValue(KarinPearBushBlock.AGE), 1,
+                "Harvesting resets 花梨丛 to age 1 so it can regrow");
+        helper.assertItemEntityPresent(ModItems.KARIN_FRUIT.get(), bushPos, 2.0);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void visibleAdvancementTreeLoads(GameTestHelper helper) {
+        for (String path : List.of("root", "first_pear", "brew_tea", "pastry", "tea_party")) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(KarinTea.MOD_ID, path);
+            helper.assertTrue(helper.getLevel().getServer().getAdvancements().get(id) != null,
+                    "Advancement " + id + " must load");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
     public static void teaPartyAdvancementNeedsBothItems(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.getAbilities().instabuild = false;
@@ -166,7 +275,7 @@ public final class KarinTeaGameTests {
 
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(KarinTea.MOD_ID, "tea_party");
         var advancement = helper.getLevel().getServer().getAdvancements().get(id);
-        helper.assertTrue(advancement != null, "The hidden tea_party advancement must load");
+        helper.assertTrue(advancement != null, "The tea_party advancement must load");
         helper.assertFalse(player.getAdvancements().getOrStartProgress(advancement).isDone(),
                 "Eating only 花梨 must not complete the tea party");
 
@@ -174,7 +283,7 @@ public final class KarinTeaGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, teaStack);
         teaStack.finishUsingItem(helper.getLevel(), player);
         helper.assertTrue(player.getAdvancements().getOrStartProgress(advancement).isDone(),
-                "Eating 花梨 and drinking 花梨茶 in the same adventure must complete the hidden advancement");
+                "Eating 花梨 and drinking 花梨茶 in the same adventure must complete the tea party advancement");
         helper.succeed();
     }
 

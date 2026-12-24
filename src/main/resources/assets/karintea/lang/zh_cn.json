@@ -1,10 +1,18 @@
 {
   "item.karintea.karin_fruit": "花梨",
   "item.karintea.karin_tea": "花梨茶",
-  "tooltip.karintea.karin_fruit.lore": "清甜里，藏着一小片花香。",
-  "tooltip.karintea.karin_fruit.clue": "彩蛋线索 · 花梨梨 · bilibili.com/space/21994033",
-  "tooltip.karintea.karin_tea.lore": "慢慢喝，别烫着。",
-  "tooltip.karintea.karin_tea.clue": "彩蛋线索 · 花梨梨 · QQ 371437113",
+  "item.karintea.karin_pastry": "花梨酥",
+  "item.karintea.karin_core": "花梨核",
+  "block.karintea.karin_pear_bush": "花梨丛",
+  "tooltip.karintea.karin_tea.effects": "饮用后：生命恢复 I（6 秒）、速度 I（30 秒）",
+  "advancements.karintea.root.title": "花梨茶话",
+  "advancements.karintea.root.description": "从一颗带着花香的梨开始。",
+  "advancements.karintea.first_pear.title": "第一口花梨",
+  "advancements.karintea.first_pear.description": "尝一口带着花香的梨。",
+  "advancements.karintea.brew_tea.title": "一杯暖茶",
+  "advancements.karintea.brew_tea.description": "喝下一瓶花梨茶，让花香暖一暖身子。",
+  "advancements.karintea.pastry.title": "下午茶时间",
+  "advancements.karintea.pastry.description": "烤一炉花梨酥，配茶正好。",
   "advancements.karintea.tea_party.title": "花梨茶话会",
-  "advancements.karintea.tea_party.description": "在同一段冒险里，尝过花梨，也喝过花梨茶。"
+  "advancements.karintea.tea_party.description": "既尝过花梨，也喝过花梨茶。"
 }

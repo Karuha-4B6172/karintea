@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "karintea:karin_fruit"
+    },
+    "title": {
+      "translate": "advancements.karintea.root.title"
+    },
+    "description": {
+      "translate": "advancements.karintea.root.description"
+    },
+    "background": "minecraft:textures/gui/advancements/backgrounds/husbandry.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_karin_fruit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "karintea:karin_fruit"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESOURCES = ROOT / "src" / "main" / "resources"
 ASSETS = RESOURCES / "assets" / "karintea"
 ITEM_TEXTURES = ASSETS / "textures" / "item"
+BLOCK_TEXTURES = ASSETS / "textures" / "block"
 DOCS = ROOT / "docs"
 
 TRANSPARENT = (0, 0, 0, 0)
@@ -280,28 +281,236 @@ def make_tea() -> Image.Image:
     return grid_to_image(g)
 
 
-def save_item_sprites() -> tuple[Image.Image, Image.Image]:
+def make_pastry() -> Image.Image:
+    """A golden hand pie with three pink pear-filling slits and a blossom on top."""
+    g = new_grid()
+    body_rows = {
+        5: (6, 9),
+        6: (4, 11),
+        7: (3, 12),
+        8: (2, 13),
+        9: (2, 13),
+        10: (2, 13),
+        11: (3, 12),
+        12: (3, 12),
+        13: (4, 11),
+        14: (5, 10),
+    }
+    mask = {(x, y) for y, (left, right) in body_rows.items() for x in range(left, right + 1)}
+    outline = "#6A3C36"
+    for y in range(16):
+        for x in range(16):
+            if (x, y) not in mask:
+                continue
+            neighbours = ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+            if any(n not in mask for n in neighbours):
+                put(g, x, y, outline)
+                continue
+            color = "#F5B45A"
+            if y <= 7 and x <= 9:
+                color = "#FFD783"
+            if y >= 12:
+                color = "#DD8B45"
+            if y >= 13:
+                color = "#C7763E"
+            if x >= 10 and y >= 9:
+                color = "#E39A4D"
+            put(g, x, y, color)
+
+    # Flaky highlights and crimped upper edge.
+    fill(g, [(5, 6), (6, 6), (4, 7), (5, 7), (3, 8)], "#FFE7A2")
+    for x, y in [(4, 6), (6, 5), (8, 5), (10, 6), (12, 7)]:
+        put(g, x, y, "#B96D3C")
+    # Three slits showing the pear filling.
+    fill(g, [(5, 8), (6, 9), (6, 10)], "#F29A86")
+    fill(g, [(8, 8), (9, 9), (9, 10)], "#F29A86")
+    fill(g, [(11, 8), (11, 9), (12, 10)], "#F29A86")
+    put(g, 6, 9, "#FFD1B0")
+    put(g, 9, 9, "#FFD1B0")
+    put(g, 11, 9, "#FFD1B0")
+    # A tiny blossom and a stray petal make it feel like a Huali pastry.
+    fill(g, [(10, 3), (11, 2), (12, 3), (11, 4)], "#FFF8FC")
+    put(g, 11, 3, "#FFD76E")
+    put(g, 12, 3, "#FFD0E0")
+    put(g, 11, 4, "#FFD0E0")
+    put(g, 13, 5, "#FFD0E0")
+    return grid_to_image(g)
+
+
+def make_core() -> Image.Image:
+    """A pale pear core with two dark seeds, a stem and a blue-green leaf."""
+    g = new_grid()
+    rows = {
+        3: (6, 9),
+        4: (5, 10),
+        5: (5, 10),
+        6: (5, 10),
+        7: (6, 9),
+        8: (6, 9),
+        9: (7, 8),
+    }
+    mask = {(x, y) for y, (left, right) in rows.items() for x in range(left, right + 1)}
+    for y in range(16):
+        for x in range(16):
+            if (x, y) not in mask:
+                continue
+            neighbours = ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+            if any(n not in mask for n in neighbours):
+                put(g, x, y, "#6A4038")
+                continue
+            color = "#F8E2AC"
+            if x <= 6 and y <= 6:
+                color = "#FFF2CE"
+            if x >= 9 or y >= 8:
+                color = "#E5BD7C"
+            put(g, x, y, color)
+    # Stem.
+    for y in range(0, 4):
+        put(g, 7, y, "#A87755")
+        put(g, 8, y, "#704735")
+    put(g, 7, 0, "#C6966C")
+    # Leaf.
+    fill(g, [(9, 2), (10, 1), (11, 2), (10, 2), (10, 3)], "#4E7F6A")
+    fill(g, [(10, 1), (11, 2), (10, 2)], "#8DBD8D")
+    put(g, 12, 2, "#35466F")
+    put(g, 10, 4, "#35466F")
+    # Seeds and a tiny highlight.
+    fill(g, [(6, 5), (7, 5), (9, 5), (9, 6), (6, 6)], "#5A3B43")
+    put(g, 6, 5, "#8A5A52")
+    put(g, 8, 4, "#FFF9E5")
+    put(g, 8, 5, "#FFF9E5")
+    put(g, 8, 6, "#FFF9E5")
+    return grid_to_image(g)
+
+
+def _leaf(g, x: int, y: int, direction: int, palette: tuple[str, str, str, str]) -> None:
+    """Stamp a small four-colour leaf; direction is -1 (left) or +1 (right)."""
+    outline, deep, mid, light = palette
+    pattern = [
+        (0, 0, light), (1, -1, light), (1, 0, mid), (2, -1, mid), (2, 0, deep), (3, 0, outline),
+        (1, 1, deep), (2, 1, outline),
+    ]
+    for dx, dy, color in pattern:
+        put(g, x + dx * direction, y + dy, color)
+
+
+def _mini_fruit(g, ox: int, oy: int) -> None:
+    """A five-by-six golden pear used on the mature bush texture."""
+    rows = [
+        ".rYr.",
+        "rYygr",
+        "ryygr",
+        "ryggr",
+        ".rrr.",
+    ]
+    colors = {"r": "#6B3D4A", "Y": "#FFE7A0", "y": "#FFD16B", "g": "#E69949"}
+    for dy, row in enumerate(rows):
+        for dx, char in enumerate(row):
+            if char != ".":
+                put(g, ox + dx, oy + dy, colors[char])
+
+
+def make_bush_stage(age: int) -> Image.Image:
+    """Four cross-model growth stages for 花梨丛."""
+    g = new_grid()
+    green = ("#2E473E", "#3F6A54", "#6A9A69", "#A7CE8C")
+    blue = ("#33446C", "#5F8DD3", "#8CB8F1", "#C7DFFB")
+    stem_dark, stem_light = "#6F4B3A", "#A57655"
+
+    # Main stem and branches.
+    top = [11, 7, 4, 2][age]
+    for y in range(top, 15):
+        put(g, 7, y, stem_light if y % 2 == 0 else stem_dark)
+        put(g, 8, y, stem_dark)
+    if age >= 1:
+        for x, y in [(6, 11), (5, 10), (9, 10), (10, 9), (6, 8), (9, 7)]:
+            put(g, x, y, stem_dark)
+    if age >= 2:
+        for x, y in [(5, 9), (4, 8), (10, 7), (11, 6), (5, 6), (10, 5), (6, 4), (9, 4)]:
+            put(g, x, y, stem_dark)
+    if age >= 3:
+        for x, y in [(4, 7), (11, 5), (3, 10), (12, 9), (6, 2), (9, 2)]:
+            put(g, x, y, stem_dark)
+
+    # Leaves, layered from the outside in.
+    _leaf(g, 4, 10, 1, green)
+    _leaf(g, 10, 10, -1, green)
+    _leaf(g, 5, 8, 1, blue)
+    _leaf(g, 10, 8, -1, green)
+    if age >= 1:
+        _leaf(g, 3, 8, 1, green)
+        _leaf(g, 11, 6, -1, blue)
+        _leaf(g, 5, 5, 1, green)
+        _leaf(g, 10, 4, -1, green)
+        _leaf(g, 6, 3, -1, blue)
+        _leaf(g, 9, 3, 1, green)
+    if age >= 2:
+        _leaf(g, 2, 6, 1, green)
+        _leaf(g, 12, 8, -1, green)
+        _leaf(g, 3, 12, 1, blue)
+        _leaf(g, 11, 12, -1, green)
+        _leaf(g, 6, 1, 1, green)
+        _leaf(g, 9, 1, -1, blue)
+
+    # Small pink buds appear at age 2; the mature stage also carries fruit.
+    if age >= 2:
+        fill(g, [(7, 4), (6, 5), (8, 5)], "#FFD0E0")
+        put(g, 7, 5, "#FFF8FC")
+        put(g, 7, 4, "#FFD76E")
+        fill(g, [(10, 2), (9, 3), (11, 3)], "#FFD0E0")
+        put(g, 10, 3, "#FFF8FC")
+        put(g, 10, 2, "#FFD76E")
+    if age >= 3:
+        _mini_fruit(g, 3, 8)
+        _mini_fruit(g, 10, 7)
+        fill(g, [(12, 3), (11, 4), (13, 4)], "#FFD0E0")
+        put(g, 12, 4, "#FFD76E")
+        put(g, 4, 4, "#FFF8FC")
+        put(g, 5, 4, "#FFD0E0")
+        put(g, 4, 5, "#FFD0E0")
+
+    # Ground-level seed husks and a few bright highlights.
+    if age == 0:
+        fill(g, [(6, 13), (9, 13), (6, 14), (9, 14)], stem_dark)
+        put(g, 6, 14, stem_light)
+        put(g, 9, 14, stem_light)
+    for x, y, color in [(4, 11, "#C7DFFB"), (11, 9, "#C7DFFB"), (7, 9, "#C7DFFB")]:
+        if age >= 1:
+            put(g, x, y, color)
+    return grid_to_image(g)
+
+
+def save_item_sprites() -> dict[str, Image.Image]:
     ITEM_TEXTURES.mkdir(parents=True, exist_ok=True)
+    BLOCK_TEXTURES.mkdir(parents=True, exist_ok=True)
     DOCS.mkdir(parents=True, exist_ok=True)
-    fruit = make_fruit()
-    tea = make_tea()
-    fruit.save(ITEM_TEXTURES / "karin_fruit.png")
-    tea.save(ITEM_TEXTURES / "karin_tea.png")
-    return fruit, tea
+    sprites = {
+        "fruit": make_fruit(),
+        "tea": make_tea(),
+        "pastry": make_pastry(),
+        "core": make_core(),
+    }
+    for name, sprite in sprites.items():
+        sprite.save(ITEM_TEXTURES / f"karin_{name}.png")
+    for age in range(4):
+        make_bush_stage(age).save(BLOCK_TEXTURES / f"karin_pear_bush_stage{age}.png")
+    return sprites
 
 
-def make_preview(fruit: Image.Image, tea: Image.Image) -> None:
+def make_preview(sprites: dict[str, Image.Image]) -> None:
     """A pixel-art contact sheet used while editing the sprites."""
-    scale = 16
-    width, height = 560, 330
+    scale = 12
+    width, height = 1080, 520
     image = Image.new("RGBA", (width, height), "#F5F0E8")
     draw = ImageDraw.Draw(image)
     for x in range(0, width, scale):
         for y in range(0, height, scale):
             if (x // scale + y // scale) % 2 == 0:
                 draw.rectangle((x, y, x + scale - 1, y + scale - 1), fill="#EDE5DA")
-    image.alpha_composite(fruit.resize((256, 256), Image.Resampling.NEAREST), (24, 40))
-    image.alpha_composite(tea.resize((256, 256), Image.Resampling.NEAREST), (288, 40))
+    for index, name in enumerate(("fruit", "tea", "pastry", "core")):
+        image.alpha_composite(sprites[name].resize((192, 192), Image.Resampling.NEAREST), (22 + index * 212, 24))
+    for age in range(4):
+        image.alpha_composite(make_bush_stage(age).resize((192, 192), Image.Resampling.NEAREST), (22 + age * 212, 268))
     image.save(DOCS / "asset_preview.png")
 
 
@@ -445,7 +654,7 @@ def make_logo(fruit: Image.Image, tea: Image.Image) -> Image.Image:
     return final
 
 
-def make_banner(fruit: Image.Image, tea: Image.Image) -> Image.Image:
+def make_banner(sprites: dict[str, Image.Image]) -> Image.Image:
     """The 1280x640 hero image used at the top of the README."""
     width, height = 1280, 640
     image = vertical_gradient((width, height), "#FFF7EF", "#E4EEFF")
@@ -479,13 +688,13 @@ def make_banner(fruit: Image.Image, tea: Image.Image) -> Image.Image:
     d.ellipse((542, 293, 550, 301), fill=PINK)
 
     tag_font = load_font(39, "bold")
-    d.text((80, 331), "一壶清甜，两份彩蛋。", font=tag_font, fill="#5C4056")
+    d.text((80, 331), "种一棵花梨，泡一壶暖茶。", font=tag_font, fill="#5C4056")
     body_font = load_font(24, "regular")
-    d.text((82, 402), "把带着花香的梨装进玻璃瓶，", font=body_font, fill="#766576")
-    d.text((82, 440), "再悄悄收下一场花梨茶话会。", font=body_font, fill="#766576")
+    d.text((82, 402), "花梨丛可以反复采收，花梨茶暖身提神，", font=body_font, fill="#766576")
+    d.text((82, 440), "花梨酥则是随身的下午茶。", font=body_font, fill="#766576")
 
     chip_font = load_font(20, "bold")
-    chips = [("食物 · 花梨", "#FFF0D8", "#A76538"), ("饮品 · 花梨茶", "#E6F0FF", "#4B6EAE"), ("隐藏成就", "#FCE5EE", "#9B5172")]
+    chips = [("可种植", "#EAF6E8", "#4E7A56"), ("暖身增益", "#E6F0FF", "#4B6EAE"), ("新点心", "#FFF0D8", "#A76538")]
     chip_x = 82
     for label, bg, fg in chips:
         chip_w = int(d.textlength(label, font=chip_font)) + 36
@@ -494,8 +703,8 @@ def make_banner(fruit: Image.Image, tea: Image.Image) -> Image.Image:
         chip_x += chip_w + 12
 
     footer_font = load_font(17, "regular")
-    d.text((80, 596), "彩蛋线索  ·  bilibili UID 21994033  ·  QQ 371437113", font=footer_font, fill="#8E8197")
-    d.text((1198, 596), "非官方同人作品", font=footer_font, fill="#8E8197", anchor="ra")
+    d.text((80, 596), "MINECRAFT 1.21.1  ·  NEOFORGE  ·  VERSION 1.1.0", font=footer_font, fill="#8E8197")
+    d.text((1198, 596), "花梨茶话 / KARIN TEA", font=footer_font, fill="#8E8197", anchor="ra")
 
     # Right column: a soft display card with both pixel-art items.
     shadow = Image.new("RGBA", (width, height), TRANSPARENT)
@@ -506,27 +715,33 @@ def make_banner(fruit: Image.Image, tea: Image.Image) -> Image.Image:
     cd = ImageDraw.Draw(card)
     cd.rounded_rectangle((748, 56, 1218, 566), radius=44, fill=(255, 255, 255, 188), outline=(255, 255, 255, 245), width=3)
     # Inner sky panel.
-    cd.rounded_rectangle((774, 82, 1192, 448), radius=34, fill=(221, 237, 255, 190))
+    cd.rounded_rectangle((774, 82, 1192, 468), radius=34, fill=(221, 237, 255, 190))
     image.alpha_composite(card)
     d = ImageDraw.Draw(image)
-    d.ellipse((794, 112, 1172, 438), fill="#FFF9EE")
-    d.arc((794, 112, 1172, 438), 198, 320, fill="#D3E3FA", width=5)
+    d.ellipse((794, 104, 1172, 458), fill="#FFF9EE")
+    d.arc((794, 104, 1172, 458), 198, 320, fill="#D3E3FA", width=5)
 
-    paste_sprite(image, fruit, 790, 126, 12, shadow=True)
-    paste_sprite(image, tea, 966, 146, 12, shadow=True)
-    name_font = load_font(29, "bold")
-    small_font = load_font(15, "serif")
-    text_center(d, 886, 359, "花梨", name_font, PLUM)
-    text_center(d, 1054, 359, "花梨茶", name_font, PLUM)
-    text_center(d, 886, 400, "HUALI PEAR", small_font, "#8A7795")
-    text_center(d, 1054, 400, "HUALI TEA", small_font, "#8A7795")
+    paste_sprite(image, sprites["fruit"], 806, 88, 7, shadow=True)
+    paste_sprite(image, sprites["tea"], 984, 88, 7, shadow=True)
+    paste_sprite(image, sprites["pastry"], 806, 264, 7, shadow=True)
+    paste_sprite(image, sprites["core"], 984, 264, 7, shadow=True)
+    name_font = load_font(25, "bold")
+    small_font = load_font(13, "serif")
+    for cx, y, zh, en in [
+        (862, 202, "花梨", "HUALI PEAR"),
+        (1040, 202, "花梨茶", "HUALI TEA"),
+        (862, 378, "花梨酥", "HUALI PASTRY"),
+        (1040, 378, "花梨核", "HUALI CORE"),
+    ]:
+        text_center(d, cx, y, zh, name_font, PLUM)
+        text_center(d, cx, y + 34, en, small_font, "#8A7795")
 
-    # A small banner inside the card pointing at the hidden advancement.
-    hidden_text = "隐藏成就  ·  花梨茶话会"
-    hidden_font = load_font(21, "bold")
-    hidden_w = int(d.textlength(hidden_text, font=hidden_font)) + 52
-    d.rounded_rectangle((983 - hidden_w / 2, 484, 983 + hidden_w / 2, 532), radius=24, fill="#FBE4ED")
-    d.text((983, 508), hidden_text, font=hidden_font, fill="#95506F", anchor="mm")
+    # A small banner inside the card summarising the update.
+    update_text = "可种植  ·  暖身增益  ·  新点心"
+    update_font = load_font(20, "bold")
+    update_w = int(d.textlength(update_text, font=update_font)) + 52
+    d.rounded_rectangle((983 - update_w / 2, 492, 983 + update_w / 2, 538), radius=23, fill="#FBE4ED")
+    d.text((983, 515), update_text, font=update_font, fill="#95506F", anchor="mm")
     return image
 
 
@@ -550,9 +765,41 @@ def load_vanilla_icons(names: list[str]) -> dict[str, Image.Image]:
     return icons
 
 
-def make_recipes(fruit: Image.Image, tea: Image.Image) -> Image.Image:
-    """A clean recipe sheet using our sprites and, when available, vanilla ingredient icons."""
-    width, height = 1280, 760
+def _ingredient_slot(
+    image: Image.Image,
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    icon: Image.Image | None,
+    label: str | None = None,
+    icon_size: int = 48,
+) -> None:
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((x, y, x + width, y + height), radius=13, fill="#F2E8DD", outline="#DCCDBE", width=2)
+    if icon is not None:
+        icon_y = y + 6 if label else y + (height - icon_size) // 2
+        image.alpha_composite(
+            icon.resize((icon_size, icon_size), Image.Resampling.NEAREST),
+            (x + (width - icon_size) // 2, icon_y),
+        )
+    if label:
+        d.text((x + width / 2, y + height - 15), label, font=load_font(15, "bold"), fill="#7C5A55", anchor="mm")
+
+
+def _arrow_right(draw: ImageDraw.ImageDraw, x1: int, x2: int, y: int) -> None:
+    draw.line((x1, y, x2 - 12, y), fill="#BFAFBC", width=5)
+    draw.polygon([(x2 - 14, y - 10), (x2, y), (x2 - 14, y + 10)], fill="#BFAFBC")
+
+
+def _arrow_down(draw: ImageDraw.ImageDraw, x: int, y1: int, y2: int) -> None:
+    draw.line((x, y1, x, y2 - 12), fill="#BFAFBC", width=5)
+    draw.polygon([(x - 10, y2 - 14), (x, y2), (x + 10, y2 - 14)], fill="#BFAFBC")
+
+
+def make_recipes(sprites: dict[str, Image.Image]) -> Image.Image:
+    """A clean four-recipe sheet using our sprites and, when available, vanilla ingredient icons."""
+    width, height = 1280, 1140
     image = Image.new("RGBA", (width, height), "#FAF4EC")
     overlay = Image.new("RGBA", (width, height), TRANSPARENT)
     od = ImageDraw.Draw(overlay)
@@ -561,113 +808,162 @@ def make_recipes(fruit: Image.Image, tea: Image.Image) -> Image.Image:
     image.alpha_composite(overlay.filter(ImageFilter.GaussianBlur(5)))
     d = ImageDraw.Draw(image)
 
-    d.text((64, 50), "合成配方", font=load_font(66, "display"), fill=PLUM)
-    d.text((68, 132), "CRAFTING RECIPES  ·  只需原版工作台", font=load_font(20, "bold"), fill="#887592")
-    draw_blossom(d, 1198, 86, 24, "#F8C6D8", "#FFE59A")
-    d.line((68, 171, 1212, 171), fill="#E4D5CB", width=2)
+    d.text((64, 46), "合成配方", font=load_font(66, "display"), fill=PLUM)
+    d.text((68, 128), "CRAFTING RECIPES  ·  只需原版工作台", font=load_font(20, "bold"), fill="#887592")
+    draw_blossom(d, 1198, 84, 24, "#F8C6D8", "#FFE59A")
+    d.line((68, 168, 1212, 168), fill="#E4D5CB", width=2)
 
-    card_fill = "#FFFEFB"
-    card_outline = "#E7D9D0"
-    for box in [(52, 200, 624, 704), (656, 200, 1228, 704)]:
+    boxes = [
+        (52, 196, 624, 628),
+        (656, 196, 1228, 628),
+        (52, 656, 624, 1088),
+        (656, 656, 1228, 1088),
+    ]
+    for box in boxes:
         shadow = Image.new("RGBA", (width, height), TRANSPARENT)
-        ImageDraw.Draw(shadow).rounded_rectangle((box[0], box[1] + 10, box[2], box[3] + 10), radius=34, fill=(96, 78, 96, 32))
+        ImageDraw.Draw(shadow).rounded_rectangle(
+            (box[0], box[1] + 10, box[2], box[3] + 10), radius=32, fill=(96, 78, 96, 32)
+        )
         image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(18)))
     d = ImageDraw.Draw(image)
-    for box in [(52, 200, 624, 704), (656, 200, 1228, 704)]:
-        d.rounded_rectangle(box, radius=34, fill=card_fill, outline=card_outline, width=2)
+    for box in boxes:
+        d.rounded_rectangle(box, radius=32, fill="#FFFEFB", outline="#E7D9D0", width=2)
 
-    icons = load_vanilla_icons(["sugar", "apple", "sweet_berries", "pink_petals", "glass_bottle"])
+    icons = load_vanilla_icons(["sugar", "apple", "sweet_berries", "pink_petals", "glass_bottle", "wheat"])
+    fruit, tea, pastry, core = sprites["fruit"], sprites["tea"], sprites["pastry"], sprites["core"]
 
     # Card 1: shaped 2x2 recipe for two pears.
-    d.rounded_rectangle((84, 226, 182, 268), radius=21, fill="#FFF0D8")
-    d.text((133, 247), "配方 01", font=load_font(20, "bold"), fill="#A76538", anchor="mm")
-    d.text((200, 228), "花梨", font=load_font(42, "display"), fill=PLUM)
-    d.text((316, 247), "× 2", font=load_font(30, "serif"), fill="#B27646")
-
-    cell = 82
-    gap = 6
-    grid_x, grid_y = 104, 326
+    d.rounded_rectangle((84, 218, 170, 254), radius=18, fill="#FFF0D8")
+    d.text((127, 236), "配方 01", font=load_font(18, "bold"), fill="#A76538", anchor="mm")
+    d.text((186, 214), "花梨", font=load_font(38, "display"), fill=PLUM)
+    d.text((300, 232), "× 2", font=load_font(25, "serif"), fill="#B27646")
+    cell, gap = 68, 5
+    grid_x, grid_y = 96, 288
     grid = [
         ["sugar", "apple", None],
         ["sweet_berries", "pink_petals", None],
         [None, None, None],
     ]
-    fallback = {
-        "sugar": "糖",
-        "apple": "苹果",
-        "sweet_berries": "甜浆果",
-        "pink_petals": "花簇",
-    }
+    fallback = {"sugar": "糖", "apple": "苹果", "sweet_berries": "甜浆果", "pink_petals": "花簇"}
     for row in range(3):
         for col in range(3):
             x = grid_x + col * (cell + gap)
             y = grid_y + row * (cell + gap)
-            d.rounded_rectangle((x, y, x + cell, y + cell), radius=12, fill="#F2E8DD", outline="#DCCDBE", width=2)
             ingredient = grid[row][col]
             if ingredient:
-                if ingredient in icons:
-                    icon = icons[ingredient].resize((58, 58), Image.Resampling.NEAREST)
-                    image.alpha_composite(icon, (x + 12, y + 12))
-                else:
-                    label = fallback[ingredient]
-                    d.text((x + cell / 2, y + cell / 2), label, font=load_font(20, "bold"), fill="#7C5A55", anchor="mm")
-    # Arrow.
+                _ingredient_slot(image, x, y, cell, cell, icons.get(ingredient), icon_size=46)
+                if ingredient not in icons:
+                    d = ImageDraw.Draw(image)
+                    d.text((x + cell / 2, y + cell / 2), fallback[ingredient], font=load_font(15, "bold"),
+                           fill="#7C5A55", anchor="mm")
+            else:
+                d = ImageDraw.Draw(image)
+                d.rounded_rectangle((x, y, x + cell, y + cell), radius=13, fill="#F2E8DD", outline="#DCCDBE", width=2)
     arrow_y = grid_y + (3 * cell + 2 * gap) // 2
-    d.line((398, arrow_y, 448, arrow_y), fill="#BFAFBC", width=5)
-    d.polygon([(446, arrow_y - 10), (462, arrow_y), (446, arrow_y + 10)], fill="#BFAFBC")
-    paste_sprite(image, fruit, 478, 364, 5, shadow=False)
-    d.text((518, 466), "花梨", font=load_font(28, "bold"), fill=PLUM, anchor="mm")
-    d.text((518, 498), "× 2", font=load_font(23, "serif"), fill="#B27646", anchor="mm")
-    d.text((104, 596), "在 3×3 合成格中按 2×2 摆放：", font=load_font(21, "bold"), fill="#6D586D")
-    d.text((104, 630), "上排 糖 → 苹果  ·  下排 甜浆果 → 粉红色花簇", font=load_font(21, "regular"), fill="#877386")
-    d.text((104, 664), "这个 2×2 图案可以在合成格内平移。", font=load_font(19, "regular"), fill="#A08E9C")
+    _arrow_right(d, 332, 388, arrow_y)
+    paste_sprite(image, fruit, 408, 350, 5, shadow=False)
+    d = ImageDraw.Draw(image)
+    d.text((448, 446), "花梨", font=load_font(24, "bold"), fill=PLUM, anchor="mm")
+    d.text((448, 474), "× 2", font=load_font(20, "serif"), fill="#B27646", anchor="mm")
+    d.text((96, 532), "在 3×3 合成格中按 2×2 摆放：", font=load_font(19, "bold"), fill="#6D586D")
+    d.text((96, 562), "上排 糖 → 苹果  ·  下排 甜浆果 → 粉红色花簇", font=load_font(18, "regular"), fill="#877386")
+    d.text((96, 590), "2×2 图案可以在合成格内平移。", font=load_font(16, "regular"), fill="#A08E9C")
 
     # Card 2: shapeless recipe for one bottle of tea.
-    d.rounded_rectangle((688, 226, 786, 268), radius=21, fill="#E7F0FF")
-    d.text((737, 247), "配方 02", font=load_font(20, "bold"), fill="#4B6EAE", anchor="mm")
-    d.text((804, 228), "花梨茶", font=load_font(42, "display"), fill=PLUM)
-    d.text((962, 247), "× 1", font=load_font(30, "serif"), fill="#5D7BB5")
-
-    d.text((708, 310), "无序合成", font=load_font(23, "bold"), fill="#5D7BB5")
-    d.text((826, 313), "三个材料放进任意格子即可", font=load_font(20, "regular"), fill="#95849A")
-    # Ingredient chips.
-    ingredient_names = [("karin_fruit", fruit, "花梨"), ("glass_bottle", icons.get("glass_bottle"), "玻璃瓶"), ("sugar", icons.get("sugar"), "糖")]
-    chip_x = 702
-    chip_y = 384
-    for index, (key, icon, label) in enumerate(ingredient_names):
-        d.rounded_rectangle((chip_x, chip_y, chip_x + 92, chip_y + 108), radius=16, fill="#F2E8DD", outline="#DCCDBE", width=2)
-        if icon is not None:
-            sprite = icon.resize((64, 64), Image.Resampling.NEAREST)
-            image.alpha_composite(sprite, (chip_x + 14, chip_y + 8))
-        else:
-            d.text((chip_x + 46, chip_y + 38), label, font=load_font(22, "bold"), fill="#7C5A55", anchor="mm")
-        d.text((chip_x + 46, chip_y + 88), label, font=load_font(18, "bold"), fill="#7C5A55", anchor="mm")
-        chip_x += 102
+    d.rounded_rectangle((688, 218, 774, 254), radius=18, fill="#E7F0FF")
+    d.text((731, 236), "配方 02", font=load_font(18, "bold"), fill="#4B6EAE", anchor="mm")
+    d.text((790, 214), "花梨茶", font=load_font(38, "display"), fill=PLUM)
+    d.text((928, 232), "× 1", font=load_font(25, "serif"), fill="#5D7BB5")
+    d.text((700, 286), "无序合成", font=load_font(21, "bold"), fill="#5D7BB5")
+    d.text((820, 289), "三个材料放进任意格子", font=load_font(18, "regular"), fill="#95849A")
+    tea_ingredients = [
+        (fruit, "花梨"),
+        (icons.get("glass_bottle"), "玻璃瓶"),
+        (icons.get("sugar"), "糖"),
+    ]
+    chip_x = 696
+    for index, (icon, label) in enumerate(tea_ingredients):
+        _ingredient_slot(image, chip_x, 334, 86, 98, icon, label, icon_size=52)
+        d = ImageDraw.Draw(image)
+        if icon is None:
+            d.text((chip_x + 43, 360), label, font=load_font(18, "bold"), fill="#7C5A55", anchor="mm")
+        chip_x += 86
         if index < 2:
-            d.text((chip_x - 6, chip_y + 44), "+", font=load_font(28, "serif"), fill="#B4A2B2", anchor="mm")
-            chip_x += 22
-    # Arrow down and the result.
-    result_y = 530
-    d.line((730, 534, 730, 582), fill="#BFAFBC", width=5)
-    d.polygon([(720, 580), (730, 596), (740, 580)], fill="#BFAFBC")
-    paste_sprite(image, tea, 700, 598, 4, shadow=False)
-    d.text((784, 618), "花梨茶", font=load_font(30, "bold"), fill=PLUM, anchor="lm")
-    d.text((784, 654), "花梨 + 玻璃瓶 + 糖", font=load_font(20, "regular"), fill="#877386", anchor="lm")
-    d.text((784, 682), "食物值 3 · 饱和度 3 · 可随时饮用", font=load_font(16, "regular"), fill="#95849A", anchor="lm")
-    d.rounded_rectangle((996, 600, 1198, 648), radius=22, fill="#E7F0FF")
-    d.text((1097, 624), "饮用后归还玻璃瓶", font=load_font(19, "bold"), fill="#4B6EAE", anchor="mm")
+            d.text((chip_x + 10, 370), "+", font=load_font(25, "serif"), fill="#B4A2B2", anchor="mm")
+            chip_x += 20
+    _arrow_down(d, 730, 444, 496)
+    paste_sprite(image, tea, 698, 502, 4, shadow=False)
+    d = ImageDraw.Draw(image)
+    d.text((782, 514), "花梨茶", font=load_font(28, "bold"), fill=PLUM, anchor="lm")
+    d.text((782, 548), "花梨 + 玻璃瓶 + 糖", font=load_font(18, "regular"), fill="#877386", anchor="lm")
+    d.text((782, 576), "生命恢复 I 6 秒 · 速度 I 30 秒", font=load_font(16, "regular"), fill="#95849A", anchor="lm")
+    d.rounded_rectangle((1018, 502, 1184, 542), radius=20, fill="#E7F0FF")
+    d.text((1101, 522), "归还玻璃瓶", font=load_font(17, "bold"), fill="#4B6EAE", anchor="mm")
 
-    d.text((640, 728), "KARIN TEA  ·  花梨与花梨茶均为彩蛋性质内容", font=load_font(18, "regular"), fill="#A08E9C", anchor="mm")
+    # Card 3: core recipe and the farming loop.
+    d.rounded_rectangle((84, 678, 170, 714), radius=18, fill="#EAF6E8")
+    d.text((127, 696), "配方 03", font=load_font(18, "bold"), fill="#4E7A56", anchor="mm")
+    d.text((186, 674), "花梨核", font=load_font(38, "display"), fill=PLUM)
+    d.text((318, 692), "× 1", font=load_font(25, "serif"), fill="#5F8565")
+    d.text((96, 746), "无序合成", font=load_font(21, "bold"), fill="#5F8565")
+    d.text((214, 749), "把一颗花梨变成可以种下的果核", font=load_font(18, "regular"), fill="#95849A")
+    _ingredient_slot(image, 116, 804, 92, 108, fruit, "花梨", icon_size=64)
+    d = ImageDraw.Draw(image)
+    _arrow_right(d, 230, 304, 858)
+    paste_sprite(image, core, 330, 798, 6, shadow=False)
+    d = ImageDraw.Draw(image)
+    d.text((378, 906), "花梨核", font=load_font(26, "bold"), fill=PLUM, anchor="mm")
+    d.text((378, 936), "× 1", font=load_font(21, "serif"), fill="#5F8565", anchor="mm")
+    bush = make_bush_stage(3)
+    paste_sprite(image, bush, 474, 790, 6, shadow=False)
+    d = ImageDraw.Draw(image)
+    d.text((522, 896), "花梨丛", font=load_font(19, "bold"), fill="#4E7A56", anchor="mm")
+    d.text((96, 966), "种在耕地上，等待花梨丛长大。", font=load_font(20, "bold"), fill="#6D586D")
+    d.text((96, 1000), "成熟后右键采收 2–3 个花梨，花梨丛回到幼年继续生长；", font=load_font(16, "regular"), fill="#877386")
+    d.text((96, 1028), "骨粉可以加速生长，破坏花梨丛会返还一颗花梨核。", font=load_font(16, "regular"), fill="#877386")
+
+    # Card 4: pastry recipe.
+    d.rounded_rectangle((688, 678, 774, 714), radius=18, fill="#FFF0D8")
+    d.text((731, 696), "配方 04", font=load_font(18, "bold"), fill="#A76538", anchor="mm")
+    d.text((790, 674), "花梨酥", font=load_font(38, "display"), fill=PLUM)
+    d.text((928, 692), "× 2", font=load_font(25, "serif"), fill="#B27646")
+    d.text((700, 746), "无序合成", font=load_font(21, "bold"), fill="#A76538")
+    d.text((820, 749), "花梨 + 糖 + 小麦", font=load_font(18, "regular"), fill="#95849A")
+    pastry_ingredients = [
+        (fruit, "花梨"),
+        (icons.get("sugar"), "糖"),
+        (icons.get("wheat"), "小麦"),
+    ]
+    chip_x = 696
+    for index, (icon, label) in enumerate(pastry_ingredients):
+        _ingredient_slot(image, chip_x, 796, 86, 98, icon, label, icon_size=52)
+        d = ImageDraw.Draw(image)
+        if icon is None:
+            d.text((chip_x + 43, 822), label, font=load_font(18, "bold"), fill="#7C5A55", anchor="mm")
+        chip_x += 86
+        if index < 2:
+            d.text((chip_x + 10, 832), "+", font=load_font(25, "serif"), fill="#B4A2B2", anchor="mm")
+            chip_x += 20
+    _arrow_down(d, 730, 906, 958)
+    paste_sprite(image, pastry, 698, 962, 5, shadow=False)
+    d = ImageDraw.Draw(image)
+    d.text((790, 976), "花梨酥", font=load_font(28, "bold"), fill=PLUM, anchor="lm")
+    d.text((790, 1010), "花梨 + 糖 + 小麦 → 2 个", font=load_font(18, "regular"), fill="#877386", anchor="lm")
+    d.text((790, 1038), "快速食用 · 6 饥饿值 · 8.4 饱和度", font=load_font(16, "regular"), fill="#95849A", anchor="lm")
+    d.rounded_rectangle((1024, 962, 1184, 1002), radius=20, fill="#FFF0D8")
+    d.text((1104, 982), "0.8 秒食用", font=load_font(17, "bold"), fill="#A76538", anchor="mm")
+
+    d.text((640, 1114), "KARIN TEA  ·  花梨、花梨茶、花梨核与花梨酥", font=load_font(17, "regular"), fill="#A08E9C", anchor="mm")
     return image
 
 
 def main() -> None:
-    fruit, tea = save_item_sprites()
-    make_preview(fruit, tea)
-    logo = make_logo(fruit, tea)
+    sprites = save_item_sprites()
+    make_preview(sprites)
+    logo = make_logo(sprites["fruit"], sprites["tea"])
     logo.save(RESOURCES / "karintea_logo.png")
-    make_banner(fruit, tea).save(DOCS / "banner.png")
-    make_recipes(fruit, tea).save(DOCS / "recipes.png")
+    make_banner(sprites).save(DOCS / "banner.png")
+    make_recipes(sprites).save(DOCS / "recipes.png")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,18 @@
 {
   "item.karintea.karin_fruit": "Huali Pear",
   "item.karintea.karin_tea": "Huali Tea",
-  "tooltip.karintea.karin_fruit.lore": "A tiny flower garden hides in every sweet bite.",
-  "tooltip.karintea.karin_fruit.clue": "Easter egg clue · Huali · bilibili.com/space/21994033",
-  "tooltip.karintea.karin_tea.lore": "Sip slowly. It is still warm.",
-  "tooltip.karintea.karin_tea.clue": "Easter egg clue · Huali · QQ 371437113",
+  "item.karintea.karin_pastry": "Huali Pastry",
+  "item.karintea.karin_core": "Huali Core",
+  "block.karintea.karin_pear_bush": "Huali Bush",
+  "tooltip.karintea.karin_tea.effects": "On drink: Regeneration I (6s) and Speed I (30s)",
+  "advancements.karintea.root.title": "Huali Tea Party",
+  "advancements.karintea.root.description": "Start with a flower-scented pear.",
+  "advancements.karintea.first_pear.title": "First Bite",
+  "advancements.karintea.first_pear.description": "Taste a Huali pear.",
+  "advancements.karintea.brew_tea.title": "A Warm Cup",
+  "advancements.karintea.brew_tea.description": "Drink a Huali Tea for a warm, refreshing boost.",
+  "advancements.karintea.pastry.title": "Teatime",
+  "advancements.karintea.pastry.description": "Make a batch of Huali pastries.",
   "advancements.karintea.tea_party.title": "Huali Tea Party",
-  "advancements.karintea.tea_party.description": "In one adventure, taste a Huali pear and sip a Huali tea."
+  "advancements.karintea.tea_party.description": "Taste a Huali pear and drink a Huali tea."
 }
