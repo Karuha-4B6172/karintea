@@ -1,7 +1,5 @@
 # 更新日志
 
-本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的格式，版本号遵循语义化版本。
-
 ## 1.0.0 - 2026-12-20
 
 ### 新增
