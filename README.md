@@ -14,7 +14,6 @@
 | Minecraft | 1.21.1 |
 | NeoForge | ≥ 21.1.172 |
 | 运行环境 | 客户端与服务端均需安装（多人游戏时） |
-| 许可证 | [MITNC-1.0](LICENSE)（SPDX：`LicenseRef-MITNC-1.0`） |
 
 ## 安装
 
@@ -60,7 +59,3 @@ python3 tools/package_release.py
 python tools/generate_assets.py
 python tools/generate_test_structure.py
 ```
-
-## 许可证
-
-本项目采用 **[MIT + NO CLAUDE License（MITNC-1.0）](https://github.com/the-shop/mitnc)**。然并卵这只是个象征，起不到什么实际意义。
