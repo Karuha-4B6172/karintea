@@ -1,7 +1,5 @@
 # 花梨茶话 · Karin Tea
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
-
 ![花梨茶话：一壶清甜，两份彩蛋。](docs/banner.png)
 
 ## 版本信息
